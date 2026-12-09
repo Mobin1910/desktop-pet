@@ -1,0 +1,8 @@
+# Build output — regenerate with ./build.sh and ./package.sh
+build/
+dist/
+
+.DS_Store
+
+# Local-only notes, not part of the project
+MIGRATE-PROMPT.md

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desktop Pet</title>
+<link rel="stylesheet" href="css/pet.css">
+</head>
+<body class="no-character">
+
+<div id="stage">
+  <canvas id="confetti"></canvas>
+
+  <div id="anchor">
+    <div id="shadow"></div>
+    <div id="motion">
+      <img id="char" alt="">
+      <div id="fallback">Your character<br>is missing.<br><b>Click to fix</b></div>
+    </div>
+  </div>
+
+  <div id="fx"></div>
+  <div id="bubble" role="dialog" aria-live="polite"></div>
+</div>
+
+<!-- Classic scripts in dependency order. ES modules are avoided on purpose:
+     module loading over file:// is blocked by the WebKit origin rules. -->
+<!-- Surface renderer errors in the system log; a silent failure in a
+     transparent window is otherwise invisible. -->
+<script>
+  window.addEventListener('error', function (e) {
+    var msg = (e.message || 'error') + ' @ ' + (e.filename || '?') + ':' + (e.lineno || 0);
+    try { window.Bridge && Bridge.call('shell.log', { msg: 'JSERROR ' + msg }); } catch (_) {}
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    try { window.Bridge && Bridge.call('shell.log', { msg: 'JSREJECT ' + (e.reason && e.reason.message || e.reason) }); } catch (_) {}
+  });
+</script>
+<script src="js/core/util.js"></script>
+<script src="js/core/time.js"></script>
+<script src="js/core/events.js"></script>
+<script src="js/domain/pets.js"></script>
+<script src="js/core/store.js"></script>
+<script src="js/character/alphaBounds.js"></script>
+<script src="js/character/presets.js"></script>
+<script src="js/character/engine.js"></script>
+<script src="js/character/confetti.js"></script>
+<script src="js/character/physics.js"></script>
+<script src="js/character/world.js"></script>
+<script src="js/state/machine.js"></script>
+<script src="js/domain/tasks.js"></script>
+<script src="js/domain/interruptions.js"></script>
+<script src="js/domain/reminders.js"></script>
+<script src="js/domain/tones.js"></script>
+<script src="js/domain/voice.js"></script>
+<script src="js/domain/conversation.js"></script>
+<script src="js/domain/routine.js"></script>
+<script src="js/pet/bubble.js"></script>
+<script src="js/pet/dialogs.js"></script>
+<script src="js/pet/play.js"></script>
+<script src="js/pet/app.js"></script>
+</body>
+</html>

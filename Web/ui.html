@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Desktop Pet</title>
+<link rel="stylesheet" href="css/ui.css">
+</head>
+<body data-route="onboarding">
+
+<div class="drag-strip"></div>
+
+<!-- ======================================================== ONBOARDING -->
+<div id="onboarding">
+  <div class="ob-steps">
+
+    <!-- 1 -->
+    <section class="ob-step" data-step="0">
+      <div class="ob-eyebrow">Desktop Pet</div>
+      <h2 class="ob-title">Hi 👋 I’m your desktop buddy.</h2>
+      <p class="ob-sub">I’ll live on your desktop, stay out of your way, and nudge you gently
+        about the things you said you wanted to do. That’s it.</p>
+      <p class="ob-sub" style="margin-bottom:12px">What should I call you?</p>
+      <div class="ob-actions">
+        <input type="text" id="ob-name" maxlength="24" placeholder="your name"
+               style="font-size:17px;padding:9px 14px;width:230px;text-align:center">
+      </div>
+      <div class="ob-actions" style="margin-top:20px">
+        <button class="btn primary big" data-next>Let’s go</button>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="ob-step" data-step="1">
+      <h2 class="ob-title">Who’s going to keep you company?</h2>
+      <p class="ob-sub">Drop in any PNG — a drawing, a mascot, a character you like.
+        Transparent background works best.</p>
+      <div class="drop" id="drop">
+        <div class="icon">🫥</div>
+        <div class="main">Drop a PNG here</div>
+        <div class="hint">or click to choose a file</div>
+      </div>
+      <div class="drop-error" id="drop-error"></div>
+      <div class="drop-warn" id="drop-warn"></div>
+      <input type="file" id="file" accept="image/png,image/webp,image/gif,image/jpeg" class="hidden">
+    </section>
+
+    <!-- 3 -->
+    <section class="ob-step" data-step="2">
+      <h2 class="ob-title" id="preview-title">Yep. That’s my guy.</h2>
+      <div class="sim">
+        <div class="fake">
+          <div class="bar"><i></i><i></i><i></i></div>
+          <div class="line m"></div><div class="line s"></div><div class="line m"></div><div class="line s"></div>
+        </div>
+        <div id="preview-anchor">
+          <div id="preview-shadow"></div>
+          <div id="preview-motion"><img id="preview-img" alt=""></div>
+        </div>
+        <div class="sim-tag">sitting on top of your apps</div>
+      </div>
+      <p class="ob-sub" style="margin:0 0 18px;font-size:13px">
+        <b style="color:var(--text);font-weight:560">Click</b> to pet ·
+        <b style="color:var(--text);font-weight:560">right-click</b> for treats ·
+        <b style="color:var(--text);font-weight:560">double-click</b> for your list ·
+        <b style="color:var(--text);font-weight:560">drag</b> to move
+      </p>
+      <div class="ob-actions">
+        <button class="btn primary big" id="use-char">Use this character</button>
+        <button class="btn ghost" data-goto="1">Upload another</button>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="ob-step" data-step="3">
+      <h2 class="ob-title">When does your day usually end?</h2>
+      <p class="ob-sub">I’ll do a short wind-down just before then. Nothing after it.</p>
+      <div class="ob-actions">
+        <input type="time" id="ob-dayend" value="22:30" style="font-size:17px;padding:9px 12px">
+      </div>
+      <div class="ob-actions" style="margin-top:22px">
+        <button class="btn primary big" data-next>Next</button>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="ob-step" data-step="4">
+      <h2 class="ob-title">How often should I check in?</h2>
+      <p class="ob-sub">This is the most you’ll hear from me about tasks. You can change it any time.</p>
+      <div class="seg" id="ob-freq" style="font-size:14px">
+        <button data-v="120">Every 2h</button>
+        <button data-v="180" class="on">Every 3h</button>
+        <button data-v="300">Twice a day</button>
+        <button data-v="0">Only when I ask</button>
+      </div>
+      <div class="ob-actions" style="margin-top:26px">
+        <button class="btn primary big" data-next>Next</button>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="ob-step" data-step="5">
+      <h2 class="ob-title">Want reminders for water and movement?</h2>
+      <p class="ob-sub">One click to answer, and I back off if you ignore me.</p>
+      <div class="card" style="max-width:380px;width:100%;text-align:left">
+        <div class="row">
+          <div class="rl"><b>Water 💧</b><span>Every 60 min, 10am – 6pm</span></div>
+          <div class="rr"><div class="toggle on" id="ob-water"></div></div>
+        </div>
+        <div class="row">
+          <div class="rl"><b>Movement 🚶</b><span>Every 90 min, 10am – 6pm</span></div>
+          <div class="rr"><div class="toggle on" id="ob-move"></div></div>
+        </div>
+      </div>
+      <div class="ob-actions" style="margin-top:26px">
+        <button class="btn primary big" id="ob-finish">Start</button>
+      </div>
+    </section>
+
+  </div>
+  <div class="ob-dots" id="ob-dots"></div>
+</div>
+
+<!-- ========================================================== SETTINGS -->
+<div id="settings">
+  <div class="set-head">
+    <h1>Desktop Pet</h1>
+    <p id="set-sub">Your companion, your rules.</p>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-pane="pet" class="on">My Pet</button>
+    <button data-pane="checkins">Check-ins</button>
+    <button data-pane="wellbeing">Wellbeing</button>
+    <button data-pane="routine">Daily routine</button>
+    <button data-pane="special">Special days</button>
+    <button data-pane="behaviour">Behaviour</button>
+  </div>
+
+  <div class="panes" id="panes"><!-- built by settings.js --></div>
+
+  <div class="foot">
+    <span class="saved" id="saved">Saved</span>
+    <div style="display:flex;gap:8px;margin-left:auto">
+      <button class="btn ghost" id="quit-app">Quit Desktop Pet</button>
+      <button class="btn primary" id="close-ui">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Surface renderer errors in the system log; a silent failure in a
+     transparent window is otherwise invisible. -->
+<script>
+  window.addEventListener('error', function (e) {
+    var msg = (e.message || 'error') + ' @ ' + (e.filename || '?') + ':' + (e.lineno || 0);
+    try { window.Bridge && Bridge.call('shell.log', { msg: 'JSERROR ' + msg }); } catch (_) {}
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    try { window.Bridge && Bridge.call('shell.log', { msg: 'JSREJECT ' + (e.reason && e.reason.message || e.reason) }); } catch (_) {}
+  });
+</script>
+<script src="js/domain/pets.js"></script>
+<script src="js/core/util.js"></script>
+<script src="js/core/time.js"></script>
+<script src="js/character/alphaBounds.js"></script>
+<script src="js/character/presets.js"></script>
+<script src="js/domain/tones.js"></script>
+<script src="js/domain/voice.js"></script>
+<script src="js/ui/preview.js"></script>
+<script src="js/ui/onboarding.js"></script>
+<script src="js/ui/settings.js"></script>
+<script src="js/ui/main.js"></script>
+</body>
+</html>

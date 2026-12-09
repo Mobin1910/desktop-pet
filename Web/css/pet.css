@@ -1,0 +1,325 @@
+/* The pet window. Everything here sits on a fully transparent background,
+   so only the character and its bubble are ever visible. */
+
+:root {
+  --bubble-bg: rgba(28, 28, 32, 0.86);
+  --bubble-border: rgba(255, 255, 255, 0.10);
+  --bubble-text: #f4f4f6;
+  --bubble-dim: rgba(244, 244, 246, 0.58);
+  --accent: #7dd3fc;
+  --ok: #86efac;
+  --warm: #fcd34d;
+  --radius: 18px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0; padding: 0;
+  width: 100%; height: 100%;
+  background: transparent;
+  overflow: hidden;
+  font-family: var(--font);
+  /* The window is click-through except over declared hit rects, but belt and
+     braces: nothing here should ever show a text cursor or selection. */
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+
+#stage { position: absolute; inset: 0; }
+
+#confetti {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .4s ease;
+}
+#confetti.on { opacity: 1; }
+
+/* ---------------------------------------------------------------- character */
+
+#anchor {
+  position: absolute;
+  left: 0; top: 0;
+  width: 0; height: 0;
+  /* moved by JS to the anchor point handed over by the shell */
+}
+
+#motion {
+  position: absolute;
+  left: 0; bottom: 0;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  /* bottom-centre the character on the anchor point */
+  translate: -50% 0;
+}
+
+#char {
+  display: block;
+  height: 140px;          /* set by JS */
+  width: auto;
+  /* Crisp on Retina, never stretched. */
+  image-rendering: -webkit-optimize-contrast;
+  -webkit-user-drag: none;
+  pointer-events: auto;
+  cursor: grab;
+}
+#motion.dragging #char { cursor: grabbing; }
+
+/* A soft contact shadow grounds the character without touching its artwork. */
+#shadow {
+  position: absolute;
+  left: 0; bottom: -6px;
+  translate: -50% 0;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0.30) 0%, rgba(0,0,0,0) 72%);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+body.no-shadow #shadow { display: none; }
+
+/* Placeholder shown when there is no character file (e.g. deleted externally) */
+#fallback {
+  display: none;
+  width: 120px; height: 120px;
+  border-radius: 30px;
+  background: linear-gradient(160deg, #3b4252, #232733);
+  border: 1px dashed rgba(255,255,255,.22);
+  color: rgba(255,255,255,.6);
+  font-size: 11px; line-height: 1.35; text-align: center;
+  align-items: center; justify-content: center;
+  padding: 14px;
+  cursor: pointer;
+}
+body.no-character #fallback { display: flex; }
+body.no-character #char { display: none; }
+
+/* ------------------------------------------------------------------- bubble */
+
+#bubble {
+  position: absolute;
+  left: 0; top: 0;
+  width: 300px;
+  max-width: 320px;
+  padding: 14px 15px 13px;
+  background: var(--bubble-bg);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid var(--bubble-border);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 34px rgba(0,0,0,.34), 0 2px 6px rgba(0,0,0,.2);
+  color: var(--bubble-text);
+  font-size: 13.5px;
+  line-height: 1.45;
+  opacity: 0;
+  transform: translateY(6px) scale(.94);
+  transform-origin: var(--tail-x, 50%) 100%;
+  transition: opacity .22s ease, transform .28s cubic-bezier(.2,.9,.25,1);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+#bubble.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+/* Tail — a rotated square peeking out of the bottom edge. */
+#bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: var(--tail-x, 50%);
+  margin-left: -6px;
+  width: 12px; height: 12px;
+  background: var(--bubble-bg);
+  border-right: 1px solid var(--bubble-border);
+  border-bottom: 1px solid var(--bubble-border);
+  transform: rotate(45deg);
+  border-bottom-right-radius: 3px;
+}
+#bubble.tail-hidden::after { display: none; }
+
+.b-title {
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.b-body { margin: 0; color: var(--bubble-dim); font-size: 12.5px; }
+.b-body.strong { color: var(--bubble-text); font-size: 13.5px; }
+
+.b-actions {
+  display: flex; gap: 7px; flex-wrap: wrap;
+  margin-top: 11px;
+}
+
+button.b-btn {
+  appearance: none;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.07);
+  color: var(--bubble-text);
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 550;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .14s ease, transform .12s ease, border-color .14s ease;
+}
+button.b-btn:hover { background: rgba(255,255,255,.14); }
+button.b-btn:active { transform: scale(.96); }
+button.b-btn.primary {
+  background: rgba(125,211,252,.18);
+  border-color: rgba(125,211,252,.42);
+  color: #dff2ff;
+}
+button.b-btn.primary:hover { background: rgba(125,211,252,.28); }
+button.b-btn.ghost { background: transparent; border-color: transparent; color: var(--bubble-dim); }
+button.b-btn.ghost:hover { background: rgba(255,255,255,.07); color: var(--bubble-text); }
+
+/* Input row for natural-language entry */
+.b-input-wrap { margin-top: 10px; }
+textarea.b-input {
+  width: 100%;
+  min-height: 54px;
+  max-height: 130px;
+  resize: none;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(0,0,0,.26);
+  color: var(--bubble-text);
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.4;
+  padding: 9px 10px;
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+  cursor: text;
+}
+textarea.b-input:focus { border-color: rgba(125,211,252,.5); background: rgba(0,0,0,.34); }
+textarea.b-input::placeholder { color: rgba(244,244,246,.34); }
+.b-hint {
+  /* Clears the space where macOS draws its Caps Lock badge for a focused
+     field — otherwise the badge sits on top of this text. */
+  margin-top: 13px;
+  font-size: 11px;
+  color: rgba(244,244,246,.36);
+}
+
+/* Task list inside the bubble — deliberately plain, no table, no chrome. */
+ul.b-tasks { list-style: none; margin: 9px 0 0; padding: 0; }
+ul.b-tasks li {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 5px 0;
+  font-size: 13px;
+  border-radius: 8px;
+}
+ul.b-tasks li .tick {
+  flex: 0 0 auto;
+  width: 16px; height: 16px;
+  margin-top: 1px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,.26);
+  cursor: pointer;
+  transition: background .14s, border-color .14s, transform .12s;
+  display: grid; place-items: center;
+  font-size: 10px; color: transparent;
+}
+ul.b-tasks li .tick:hover { border-color: var(--ok); transform: scale(1.12); }
+ul.b-tasks li.done .tick {
+  background: rgba(134,239,172,.22);
+  border-color: rgba(134,239,172,.6);
+  color: var(--ok);
+}
+ul.b-tasks li .label { flex: 1 1 auto; }
+ul.b-tasks li.done .label { color: var(--bubble-dim); text-decoration: line-through; text-decoration-color: rgba(255,255,255,.25); }
+ul.b-tasks li .carried {
+  flex: 0 0 auto; font-size: 10px; color: var(--warm);
+  background: rgba(252,211,77,.12); border-radius: 6px; padding: 1px 5px; margin-top: 1px;
+}
+
+.b-sec { margin-top: 11px; }
+.b-sec h4 {
+  margin: 0 0 3px; font-size: 10.5px; font-weight: 650;
+  letter-spacing: .07em; text-transform: uppercase;
+  color: rgba(244,244,246,.4);
+}
+
+.b-stats { display: flex; gap: 14px; margin-top: 10px; }
+.b-stat .n { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; }
+.b-stat .k { font-size: 10.5px; color: var(--bubble-dim); }
+
+/* Bubble below the character (used when there is no headroom above). */
+#bubble.below { transform-origin: var(--tail-x, 50%) 0; }
+#bubble.below::after {
+  bottom: auto;
+  top: -5px;
+  border-right: none; border-bottom: none;
+  border-left: 1px solid var(--bubble-border);
+  border-top: 1px solid var(--bubble-border);
+  border-bottom-right-radius: 0;
+  border-top-left-radius: 3px;
+}
+#bubble.below { transform: translateY(-6px) scale(.94); }
+#bubble.below.open { transform: translateY(0) scale(1); }
+
+/* Wider bubble for the end-of-day / weekly recap. */
+#bubble.wide { width: 340px; max-width: 360px; }
+
+/* Newly typed items slide in rather than appearing from nowhere. */
+ul.b-tasks li {
+  transition: opacity .22s ease, transform .26s cubic-bezier(.2,.9,.25,1);
+}
+ul.b-tasks li.fresh { opacity: 0; transform: translateX(-8px); }
+
+/* The checklist flow keeps the input focused, so make the caret obvious. */
+textarea.b-input { transition: border-color .15s, background .15s; }
+
+/* ------------------------------------------------------------ emoji reactions */
+#fx { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+.fx-emoji {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  will-change: transform, opacity;
+  line-height: 1;
+  text-shadow: 0 1px 3px rgba(0,0,0,.28);
+  user-select: none;
+}
+
+/* ----------------------------------------------------------------- treat tray */
+.treat-tray {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+  margin-top: 10px;
+}
+button.treat {
+  appearance: none;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.06);
+  border-radius: 11px;
+  padding: 7px 0 6px;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .14s, transform .12s, border-color .14s;
+}
+button.treat:hover {
+  background: rgba(255,255,255,.15);
+  border-color: rgba(255,255,255,.26);
+  transform: translateY(-2px) scale(1.08);
+}
+button.treat:active { transform: scale(.94); }
+
+/* While held, drop the grab cursor and lift the shadow away. */
+#motion.dragging { cursor: grabbing; }
+
+/* A bubble with nothing to click stays up longer, so make it obvious the whole
+   thing is a dismiss target. */
+#bubble.dismissable { cursor: pointer; }
+#bubble.dismissable:hover { background: rgba(38, 38, 44, 0.9); }
